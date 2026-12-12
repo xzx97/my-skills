@@ -13,6 +13,7 @@
 | [`deep-research`](./deep-research/SKILL.md) | Multi-agent parallel research workflow for broad surveys, multi-angle investigations, and grounded technical reports. |
 | [`gemini-frontend-design`](./gemini-frontend-design/SKILL.md) | Design and build polished websites and web apps with strong visual direction, typography, color, imagery, and motion. |
 | [`marimo-interactive-debug`](./marimo-interactive-debug/SKILL.md) | Create, edit, and interactively debug Marimo reactive Python notebooks (`.py`) with `uv` and `--watch` live reload. |
+| [`sync-my-skills`](./sync-my-skills/SKILL.md) | Automatically pull cloud skill updates, push local skills after hygiene audits, sync to remote SSH containers, or install unattended periodic cron auto-sync. |
 | [`ubuntu-app-launcher`](./ubuntu-app-launcher/SKILL.md) | Generate `.desktop` shortcuts and icons on Ubuntu/Linux for portable apps, Electron bundles, AppImages, and standalone binaries. |
 | [`uv-python-project`](./uv-python-project/SKILL.md) | Enforce modern Python project management, virtual environments, dependencies, and test/script execution via `uv`. |
 
@@ -25,21 +26,23 @@ git clone git@github.com:xzx97/my-skills.git ~/.gemini/config/skills
 
 ### Pull Latest Updates / 拉取最新更新
 ```bash
-git -C ~/.gemini/config/skills pull --ff-only
+python3 ~/.gemini/config/skills/sync-my-skills/scripts/sync_skills.py pull
 ```
 
 ### Push Local Changes / 推送本地新增或升级的 Skill
 ```bash
-cd ~/.gemini/config/skills
-git status -sb
-git add -A
-git commit -m "feat(skills): update skills"
-git push origin main
+python3 ~/.gemini/config/skills/sync-my-skills/scripts/sync_skills.py push
+```
+
+### Enable Unattended Auto-Sync (Cron) / 开启无人值守定时自动拉取
+```bash
+python3 ~/.gemini/config/skills/sync-my-skills/scripts/sync_skills.py install-cron --schedule "*/30 * * * *"
 ```
 
 ## Verification / 自测验证
 
-Run the `agent-project-bootstrap` self-test suite:
+Run all skill self-test suites:
 ```bash
 python3 -m unittest discover -s ~/.gemini/config/skills/agent-project-bootstrap/tests -v
+python3 -m unittest discover -s ~/.gemini/config/skills/sync-my-skills/tests -v
 ```
