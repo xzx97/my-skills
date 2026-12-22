@@ -59,10 +59,10 @@ Present a concise, scannable report in the conversation with **exactly 4 section
    - **Hard Safety Rule**: NEVER call `DeleteConversation` or `UpdateConversation` during the patrol itself. Only propose actions and wait for explicit user approval.
 
 3. **③ ✨ INTP 好奇心深挖雷达（Curiosity Radar）**
-   - Read `<second_brain_dir>/00_Inbox/curiosity_backlog.md`.
+   - Read `<second_brain_dir>/00_Inbox/curiosity_backlog.md`, and check if unread web clippings or clipped papers have accumulated in `<second_brain_dir>/00_Inbox/Clippings/` or `<second_brain_dir>/02_Topics/Papers/` (`status: inbox`).
    - Scan `updated_conversations` for half-explored technical sparks, mathematical abstractions, new tools, or architectural ideas the user touched on but had no time to pursue.
    - Append any **new, sanitized** sparks to `curiosity_backlog.md` (avoid duplicates).
-   - Pick **1 high-leverage topic** from the backlog (balancing relevance to current mainlines × depth of systematic value) and briefly explain **why it is worth a 30-minute deep dive** and a concrete starting angle.
+   - Pick **1 high-leverage topic** from the backlog or unread reading inbox (balancing relevance to current mainlines × depth of systematic value) and briefly explain **why it is worth a 30-minute deep dive** and a concrete starting angle.
 
 4. **④ 脱敏知识毕业提醒（Sanitization & Graduation Gate）**
    - In `mode == "work"`:
