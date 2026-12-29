@@ -6,8 +6,8 @@ description: >-
   delete, archive, or rename with unified prefixes, maintains an INTP
   curiosity deep-dive radar in second_brain, and enforces strict work/personal
   sanitization boundaries. Use whenever the user says 每日巡检 / 今日巡检 /
-  昨日复盘 / 个人秘书 / 巡检会话 / 好奇心雷达 / 整理今天会话 / daily patrol /
-  daily secretary.
+  昨日复盘 / 个人秘书 / 巡检会话 / 好奇心雷达 / 整理今天会话 / 执行秘书审批 /
+  审批脱敏稿 / daily patrol / daily secretary.
 ---
 
 # Daily Secretary（个人秘书巡检与认知参谋）
@@ -83,11 +83,14 @@ Once the report and files are written, advance `last_patrol_at`:
 python3 "$HOME/.gemini/config/skills/daily-secretary/scripts/patrol_collect.py" mark-patrolled
 ```
 
-### Step 4 — Executing User Approvals (Follow-Up Turn)
+### Step 4 — Executing User Approvals (Decoupled From Notification Thread)
 
-When the user replies approving part or all of the triage suggestions (e.g., "删掉 1、2，把 3 改名归档，确认脱敏稿入库"):
-- Use the `conversations` skill (`DeleteConversation` / `UpdateConversation`) strictly for the exact approved IDs (never deleting the current secretary conversation or unapproved pinned chats).
-- When the user approves staged sanitized notes in `00_Inbox/sanitized_staging.md`, re-run `check-sanitize`, move them to `02_Topics/`, clear the staging section, and (if a Git remote is configured) offer or run `git add && git commit && git push`.
+The scheduled patrol thread is designed to stay a **pure, read-only notification feed** (so the user never needs to pollute it with ad-hoc dialogue). Approvals can be executed from **any** conversation (e.g., `[草稿] 临时杂问与速查` or a fresh chat) when the user says things like `"执行秘书审批：脱敏稿全入库，会话归档 1、2"` or `"审批脱敏稿"`:
+
+1. Read the latest daily patrol file in `<work_local_dir>/daily/` (in `work` mode) or `<second_brain_dir>/01_Daily/` (in `personal` mode) plus `<second_brain_dir>/00_Inbox/sanitized_staging.md`, and run `patrol_collect.py collect` if fresh conversation IDs are needed.
+2. Use the `conversations` skill (`DeleteConversation` / `UpdateConversation`) strictly for the exact approved IDs (never deleting the scheduled patrol notification thread, the current conversation, or unapproved pinned chats).
+3. When the user approves staged sanitized notes in `00_Inbox/sanitized_staging.md`, graduate each approved draft into `<second_brain_dir>/02_Topics/<slug>.md` with standard YAML frontmatter (`type: topic`, `title`, `date`, `status: done`, `leverage`, `tags`), clear the graduated entries from `sanitized_staging.md`, run `check-sanitize` across all written files, and `git add && git commit && git push` when a Git remote is configured.
+4. **Notification Thread Context Hygiene**: When the reused scheduled patrol thread grows past ~15 runs (or >300k context), remind the user they can simply archive that old patrol thread once — `--reuse-conversation` will automatically spawn a fresh, low-context notification thread on the next scheduled trigger.
 
 ## Hard Safety Invariants
 

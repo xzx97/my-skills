@@ -10,9 +10,13 @@
 | --- | --- |
 | [`agent-project-bootstrap`](./agent-project-bootstrap/SKILL.md) | Scaffold or upgrade a standardized MSE + Antigravity software engineering harness (`AGENTS.md`, `PROGRESS.md`, `tasks.json`, `docs/adr/`, `docs/dev_logs/`, flat `.agents/rules/` for architecture/readability/comments/design/testing, `.agents/skills/`, `adversarial-reviewer`, `verify_all.sh`, and governance tests). |
 | [`arch-diagram`](./arch-diagram/SKILL.md) | Turn repos, technical articles, PDFs, or notes into interactive multi-theme architecture diagrams (HTML + optional PNG/MP4/GIF/Mermaid export). |
+| [`code-video-explainer`](./code-video-explainer/SKILL.md) | Audio-First programmatic technical explainer video pipeline (`edge-tts` + `timeline.json`/SRT, Remotion+Three.js or MuJoCo+Manim 8x speedup, mandatory keyframe contact-sheet check). |
+| [`daily-secretary`](./daily-secretary/SKILL.md) | Personal AI secretary for daily or on-demand conversation patrol, session hygiene triage, INTP curiosity radar, and strict work/personal sanitization boundaries. |
 | [`deep-research`](./deep-research/SKILL.md) | Multi-agent parallel research workflow for broad surveys, multi-angle investigations, and grounded technical reports. |
 | [`gemini-frontend-design`](./gemini-frontend-design/SKILL.md) | Design and build polished websites and web apps with strong visual direction, typography, color, imagery, and motion. |
 | [`marimo-interactive-debug`](./marimo-interactive-debug/SKILL.md) | Create, edit, and interactively debug Marimo reactive Python notebooks (`.py`) with `uv` and `--watch` live reload. |
+| [`reading-digest`](./reading-digest/SKILL.md) | AI-Native paper and technical article reading workflow into Obsidian `second_brain` with first-principles synthesis and sanitization checks. |
+| [`robot-ops-preflight`](./robot-ops-preflight/SKILL.md) | Strictly read-only one-command cluster preflight (Chrony NTP sync/regression, ROS 2 RMW/Domain process drift, GPU VRAM, gateway HTTP health) via machine-local `~/.config/robot-ops-preflight/targets.json`. |
 | [`sync-my-skills`](./sync-my-skills/SKILL.md) | Automatically pull cloud skill updates, push local skills after hygiene audits, sync to remote SSH containers, or install unattended periodic cron auto-sync. |
 | [`ubuntu-app-launcher`](./ubuntu-app-launcher/SKILL.md) | Generate `.desktop` shortcuts and icons on Ubuntu/Linux for portable apps, Electron bundles, AppImages, and standalone binaries. |
 | [`uv-python-project`](./uv-python-project/SKILL.md) | Enforce modern Python project management, virtual environments, dependencies, and test/script execution via `uv`. |
