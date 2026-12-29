@@ -77,15 +77,39 @@ def build_timeline_entries(scenes: list[dict[str, Any]], durations_s: list[float
     return entries
 
 
-def render_srt(entries: list[dict[str, Any]]) -> str:
+def split_narration_clauses(text: str, min_chars: int = 7) -> list[str]:
+    """Split a long Chinese/English narration sentence into clean short subtitle beats."""
+    clean_text = text.strip()
+    if len(clean_text) <= 22:
+        return [clean_text.rstrip("，；：。")]
+    raw_parts = [p.strip() for p in re.split(r"(?<=[，；：。！？])", clean_text) if p.strip()]
+    parts: list[str] = []
+    for p in raw_parts:
+        if parts and len(p) < min_chars:
+            parts[-1] += p
+        else:
+            parts.append(p)
+    return [p.rstrip("，；：。") for p in parts if p.rstrip("，；：。")]
+
+
+def render_srt(entries: list[dict[str, Any]], split_clauses: bool = True) -> str:
     blocks = []
+    cue_idx = 1
     for e in entries:
-        speak_end = min(e["end_s"], e["start_s"] + e["audio_duration_s"])
-        blocks.append(
-            f"{e['index']}\n"
-            f"{format_srt_ts(e['start_s'])} --> {format_srt_ts(speak_end)}\n"
-            f"{e['narration']}\n"
-        )
+        speak_start = float(e["start_s"])
+        speak_dur = min(float(e["duration_s"]), float(e["audio_duration_s"]))
+        clauses = split_narration_clauses(str(e["narration"])) if split_clauses else [str(e["narration"]).strip()]
+        total_chars = sum(len(c) for c in clauses) or 1
+        cur = speak_start
+        for clause in clauses:
+            seg_d = speak_dur * (len(clause) / total_chars)
+            blocks.append(
+                f"{cue_idx}\n"
+                f"{format_srt_ts(cur)} --> {format_srt_ts(cur + seg_d)}\n"
+                f"{clause}\n"
+            )
+            cur += seg_d
+            cue_idx += 1
     return "\n".join(blocks)
 
 
@@ -305,10 +329,12 @@ def run_self_test() -> int:
     assert entries[0]["start_s"] == 0.0 and entries[0]["end_s"] == 4.6
     assert entries[1]["start_s"] == 4.6 and entries[1]["end_s"] == 10.2
     assert entries[1]["end_frame"] == 306
-    srt = render_srt(entries)
-    assert "00:00:00,000 --> 00:00:04,200" in srt
-    assert "00:00:04,600 --> 00:00:09,700" in srt
-    print("code-video-explainer self-test: ALL 7 ASSERTIONS PASSED")
+    srt_raw = render_srt(entries, split_clauses=False)
+    assert "00:00:00,000 --> 00:00:04,200" in srt_raw
+    assert "00:00:04,600 --> 00:00:09,700" in srt_raw
+    srt_split = render_srt(entries, split_clauses=True)
+    assert srt_split.count("-->") >= 4, srt_split
+    print("code-video-explainer self-test: ALL 8 ASSERTIONS PASSED")
     return 0
 
 
