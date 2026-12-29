@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -114,12 +115,22 @@ def cmd_init_script(out_path: Path) -> int:
     return 0
 
 
+def resolve_edge_tts_cmd() -> list[str] | None:
+    if shutil.which("edge-tts"):
+        return ["edge-tts"]
+    if shutil.which("uvx"):
+        return ["uvx", "edge-tts"]
+    return None
+
+
 def cmd_build_audio(storyboard_path: Path, out_dir: Path, voice: str | None, rate: str, fps_override: int | None) -> int:
-    for bin_name in ("edge-tts", "ffmpeg", "ffprobe"):
+    tts_cmd = resolve_edge_tts_cmd()
+    if not tts_cmd:
+        print("Missing 'edge-tts' (and 'uvx' fallback not found). Install via `uv tool install edge-tts`.", file=sys.stderr)
+        return 2
+    for bin_name in ("ffmpeg", "ffprobe"):
         if not shutil.which(bin_name):
             print(f"Missing required tool '{bin_name}' in PATH.", file=sys.stderr)
-            if bin_name == "edge-tts":
-                print("Hint: install via `uv tool install edge-tts`.", file=sys.stderr)
             return 2
 
     sb = json.loads(storyboard_path.read_text(encoding="utf-8"))
@@ -141,7 +152,7 @@ def cmd_build_audio(storyboard_path: Path, out_dir: Path, voice: str | None, rat
         raw_mp3 = out_dir / f"seg_{idx:02d}_raw.mp3"
         pad_mp3 = out_dir / f"seg_{idx:02d}.mp3"
         subprocess.run(
-            ["edge-tts", "--voice", use_voice, f"--rate={rate}", "--text", text, "--write-media", str(raw_mp3)],
+            [*tts_cmd, "--voice", use_voice, f"--rate={rate}", "--text", text, "--write-media", str(raw_mp3)],
             check=True,
         )
         dur = probe_duration_s(raw_mp3)
@@ -199,6 +210,68 @@ def cmd_build_audio(storyboard_path: Path, out_dir: Path, voice: str | None, rat
     (out_dir / "timeline.json").write_text(json.dumps(timeline, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (out_dir / "subtitles.srt").write_text(render_srt(entries), encoding="utf-8")
     print(json.dumps({"status": "ok", "scenes": len(entries), "total_duration_s": timeline["total_duration_s"], "out_dir": str(out_dir)}, ensure_ascii=False))
+    return 0
+
+
+def cmd_mux(
+    video: Path,
+    audio: Path,
+    out_mp4: Path,
+    overlay: Path | None = None,
+    subtitles: Path | None = None,
+    fps: int | None = None,
+) -> int:
+    if not shutil.which("ffmpeg"):
+        print("Missing required tool 'ffmpeg' in PATH.", file=sys.stderr)
+        return 2
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    cmd = ["ffmpeg", "-y", "-v", "error"]
+    if video.is_dir():
+        # Frame sequence directory (frame_0001.png or %04d.png)
+        if fps:
+            cmd += ["-framerate", str(fps)]
+        pattern = video / "%04d.png"
+        if not (video / "0001.png").is_file():
+            pngs = sorted(video.glob("*.png"))
+            if not pngs:
+                print(f"No PNG frames found in {video}", file=sys.stderr)
+                return 2
+            prefix = re.sub(r"\d+\.png$", "", pngs[0].name)
+            digits = len(pngs[0].stem) - len(prefix)
+            pattern = video / f"{prefix}%0{digits}d.png"
+        cmd += ["-i", str(pattern)]
+    else:
+        cmd += ["-i", str(video)]
+
+    audio_idx = 1
+    if overlay:
+        cmd += ["-i", str(overlay)]
+        audio_idx = 2
+    cmd += ["-i", str(audio)]
+
+    vf_parts = []
+    if overlay and subtitles:
+        esc_srt = str(subtitles.resolve()).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+        cmd += [
+            "-filter_complex",
+            f"[0:v][1:v]overlay=0:0:shortest=1,subtitles='{esc_srt}':force_style='FontSize=20,MarginV=26,Outline=1.5'[vout]",
+            "-map", "[vout]", "-map", f"{audio_idx}:a",
+        ]
+    elif overlay:
+        cmd += ["-filter_complex", "[0:v][1:v]overlay=0:0:shortest=1[vout]", "-map", "[vout]", "-map", f"{audio_idx}:a"]
+    elif subtitles:
+        esc_srt = str(subtitles.resolve()).replace("\\", "\\\\").replace(":", "\\:").replace("'", "\\'")
+        vf_parts.append(f"subtitles='{esc_srt}':force_style='FontSize=20,MarginV=26,Outline=1.5'")
+        cmd += ["-vf", ",".join(vf_parts), "-map", "0:v", "-map", f"{audio_idx}:a"]
+    else:
+        cmd += ["-map", "0:v", "-map", f"{audio_idx}:a"]
+
+    cmd += [
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-preset", "medium",
+        "-c:a", "aac", "-b:a", "192k", "-shortest", str(out_mp4),
+    ]
+    subprocess.run(cmd, check=True)
+    print(json.dumps({"status": "ok", "out_mp4": str(out_mp4)}))
     return 0
 
 
@@ -260,6 +333,14 @@ def main() -> int:
     p_cs.add_argument("--samples", type=int, default=4)
     p_cs.add_argument("--width", type=int, default=640)
 
+    p_mux = sub.add_parser("mux", help="Mux rendered frames/video + optional transparent overlay + audio + optional SRT")
+    p_mux.add_argument("--video", type=Path, required=True, help="Input video file OR PNG frames directory")
+    p_mux.add_argument("--audio", type=Path, required=True, help="Master narration audio file")
+    p_mux.add_argument("--out", type=Path, required=True, help="Output MP4 path")
+    p_mux.add_argument("--overlay", type=Path, default=None, help="Optional RGBA/transparent overlay video")
+    p_mux.add_argument("--subtitles", type=Path, default=None, help="Optional SRT file to burn in")
+    p_mux.add_argument("--fps", type=int, default=30, help="Frame rate when --video is a PNG directory")
+
     args = parser.parse_args()
     if args.self_test:
         return run_self_test()
@@ -269,6 +350,8 @@ def main() -> int:
         return cmd_build_audio(args.storyboard, args.out, args.voice, args.rate, args.fps)
     if args.cmd == "contact-sheet":
         return cmd_contact_sheet(args.input, args.out, args.samples, args.width)
+    if args.cmd == "mux":
+        return cmd_mux(args.video, args.audio, args.out, args.overlay, args.subtitles, args.fps)
 
     parser.print_help()
     return 1

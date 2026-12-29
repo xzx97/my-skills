@@ -3,26 +3,29 @@ name: code-video-explainer
 description: >-
   Audio-First programmatic technical explainer video pipeline for mathematics,
   physics, control theory, and robotics: generates timed TTS narration and
-  frame-exact timeline.json / SRT before rendering, selects between Remotion +
-  Three.js + KaTeX (3D/interactive) or MuJoCo + Manim + FFmpeg (physics +
-  dynamic math with 8x Manim speedup rules), and enforces keyframe contact-sheet
-  visual self-checking before 1080p export. Use whenever the user says 做技术讲解视频 /
-  数学动画视频 / 机器人科普视频 / Manim 视频 / Remotion 视频 / Audio-First 视频 /
-  programmatic explainer video / code video explainer.
+  frame-exact timeline.json / SRT before rendering, selects between Blender 5.2+
+  bpy (Cycles OptiX / EEVEE 3D studio, clay diorama, or X-Ray blueprint),
+  Remotion + Three.js + KaTeX (interactive 3D/HUD), or MuJoCo + Manim + FFmpeg
+  (physics + dynamic math with 8x Manim speedup rules), and enforces keyframe
+  contact-sheet visual self-checking before final export. Use whenever the user
+  says 做技术讲解视频 / 数学动画视频 / 机器人科普视频 / Blender 视频 / Manim 视频 /
+  Remotion 视频 / Audio-First 视频 / programmatic explainer video / code video
+  explainer.
 ---
 
 # Code Video Explainer（代码驱动的 Audio-First 硬核技术视频流水线）
 
 Use this skill to produce geometrically exact, crisp-formula technical explainer videos (1080p) without uncontrollable pixel-video hallucination.
 
-The helper CLI [video_pipeline.py](./scripts/video_pipeline.py) (Python 3.10+ stdlib only) handles storyboard scaffolding, `edge-tts` + `ffprobe` audio-first timeline/SRT generation, and keyframe contact-sheet extraction.
+The helper CLI [video_pipeline.py](./scripts/video_pipeline.py) (Python 3.10+ stdlib only) handles storyboard scaffolding, `edge-tts` (auto-falling back to `uvx edge-tts`) + `ffprobe` audio-first timeline/SRT generation, keyframe contact-sheet extraction, and FFmpeg video+overlay+subtitle muxing. For high-craft 3D scenes, import [blender_kit.py](./scripts/blender_kit.py) inside headless Blender 5.2+ (`blender -b --factory-startup --python <scene.py>`).
 
 ## 1. Choose the Right Rendering Route
 
 | Route | Stack | Best For | Key Render Settings |
 | :--- | :--- | :--- | :--- |
-| **Route A (Modern 3D / Interactive)** | **Remotion + Three.js + KaTeX** | Manipulator Jacobians, manipulability ellipsoids, singularities, SE(3) frames, live synchronized matrix cards | Headless Chrome with `--gl=angle-egl` or `--gl=swangle` for fast deterministic frame capture |
-| **Route B (Real Physics + Dynamic Math)** | **MuJoCo (EGL offscreen) + Manim + FFmpeg** | Kalman filters, control dynamics, RL/VLA rollouts with live probability/formula overlays | Render MuJoCo offscreen via `MUJOCO_GL=egl`, composite split-screen with Manim via FFmpeg `hstack` |
+| **Route A (Modern 3D / Interactive HUD)** | **Remotion + Three.js + KaTeX** | Live synchronized 2D/3D web cards, interactive matrices, UI-style explainers | Headless Chrome with `--gl=angle-egl` or `--gl=swangle` |
+| **Route B (Real Physics + Dynamic Math)** | **MuJoCo (EGL offscreen) + Manim + FFmpeg** | Kalman filters, control dynamics, RL/VLA rollouts with live probability/formula overlays | Render MuJoCo via `MUJOCO_GL=egl`, composite split-screen with Manim via FFmpeg `hstack` |
+| **Route C (Cinema 3D PBR / Stylized)** | **Blender 5.2+ (`bpy` + `blender_kit.py`) + optional Manim/KaTeX RGBA overlay + FFmpeg** | Industrial studio hardware breakdowns, URDF/STL/GLB robots, MuJoCo-baked physics re-rendered with real lighting/DoF, warm clay dioramas, X-Ray blueprints | `CYCLES` + `OPTIX` GPU + `use_persistent_data = True` + `AgX` tone mapping (24–48 samples + OptiX denoiser; faster than headless EEVEE on NVIDIA RTX!) |
 
 ## 2. Mandatory 4-Stage Audio-First Workflow
 
@@ -56,7 +59,13 @@ Outputs inside `build/audio/`:
 ### Stage 3 — Implement Code Animation (Enforcing Speed & Glyph Guardrails)
 
 - **Drive every beat strictly from `timeline.json`** (`duration_s` / `start_frame` / `end_frame`) so narration and visuals never drift.
-- **Manim 8x Speedup Invariant**:
+- **Blender 5.2+ (`bpy`) Guardrails (Route C)**:
+  - Import `blender_kit.py` (`sys.path.insert(0, str(Path.home() / ".gemini/config/skills/code-video-explainer/scripts"))`) for tested `setup_render`, `apply_style_preset("studio" | "clay" | "blueprint")`, `add_camera_rig`, `load_timeline`, `scene_frames`, and `smooth_all_keyframes`.
+  - **Blender 5.x Layered Actions**: Never access deprecated `action.fcurves` directly — use `blender_kit.iter_action_fcurves(action)` / `smooth_all_keyframes()`.
+  - **Engine Identifiers**: Use `"CYCLES"` (preferred on NVIDIA RTX with OptiX denoiser + `use_persistent_data = True`) or `"BLENDER_EEVEE"` (4.x `BLENDER_EEVEE_NEXT` was renamed back to `BLENDER_EEVEE` in Blender 5.0).
+  - **Compositing 2D Equations/HUD**: Do not force complex CJK/LaTeX typography into Blender 3D text; render crisp 3D frames in Blender, optionally render 2D formulas/HUD with transparent alpha (`manim -t` or HTML/Remotion), and combine via `video_pipeline.py mux --video frames/ --overlay hud.mov --audio build/audio/narration_full.mp3 --subtitles build/audio/subtitles.srt`.
+  - **Reuse Real Models**: Import existing `.stl` / `.glb` / URDF meshes for complex robots instead of hand-coding raw vertices; use `blender_kit` primitives (`add_torus_ring`, `add_vector_arrow`, `add_curve_ribbon`) for clean overlays and motion cues.
+- **Manim 8x Speedup Invariant (Route B)**:
   - **NEVER** recreate Pango CJK `Text(...)` inside `always_redraw` (drops to ~3 it/s).
   - Pre-create static labels once; animate changing numbers exclusively with `DecimalNumber` + `add_updater` (runs at 25+ it/s).
 - **Typography & Formula Safety**:
@@ -78,7 +87,16 @@ Inspect `build/keyframes_check.png` directly via `read_file` and verify:
 2. Zero missing glyphs / broken combining characters;
 3. Balanced 3D lighting, contrast, and clean split-screen alignment.
 
-Fix all visual defects before launching the final 1080p render + audio mux (`ffmpeg -i video_1080p.mp4 -i build/audio/narration_full.mp3 -c:v copy -c:a aac -shortest final_1080p.mp4`).
+Fix all visual defects before launching the final render + audio/subtitle mux:
+
+```bash
+python3 "$HOME/.gemini/config/skills/code-video-explainer/scripts/video_pipeline.py" mux \
+  --video build/frames \
+  --audio build/audio/narration_full.mp3 \
+  --subtitles build/audio/subtitles.srt \
+  --fps 30 \
+  --out build/final_1080p.mp4
+```
 
 ## Verification
 
