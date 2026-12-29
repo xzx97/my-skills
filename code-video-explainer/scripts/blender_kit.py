@@ -5,9 +5,11 @@ Designed to be imported inside `blender -b --factory-startup --python <scene.py>
 Provides:
 - Cycles OptiX/CUDA GPU + AgX color management setup (with EEVEE option)
 - Blender 5.2 Layered-Action safe F-curve easing helpers
-- 3 high-craft visual style presets: `studio`, `clay`, `blueprint`
-- Procedural stage cyclorama, lighting rigs, DoF camera rig, beveled vectors,
-  coordinate triads, and `timeline.json` frame-sync helpers.
+- 5 high-craft visual style presets: `studio`, `clay`, `blueprint`,
+  `drafting_ink`, `exploded_cutaway`
+- Procedural stage cyclorama, paper grain shader, Grease Pencil Line Art
+  technical ink overlay, exploded servo/gear/PCB/dashed-axis primitives, lighting
+  rigs, DoF camera rig, beveled vectors, and `timeline.json` frame-sync helpers.
 """
 
 from __future__ import annotations
@@ -194,6 +196,45 @@ def make_pbr_material(
     return mat
 
 
+def make_paper_material(
+    name: str,
+    base_color: str = "#f3ede0",
+    grain_color: str = "#e4dccb",
+    noise_scale: float = 36.0,
+    bump_strength: float = 0.08,
+) -> Any:
+    """Procedural warm archival drafting paper shader with subtle fiber color + tooth bump."""
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Roughness"].default_value = 0.94
+    bsdf.inputs["Specular IOR Level"].default_value = 0.06
+
+    tex_coord = nt.nodes.new("ShaderNodeTexCoord")
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = noise_scale
+    noise.inputs["Detail"].default_value = 8.0
+    noise.inputs["Roughness"].default_value = 0.65
+
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.32
+    ramp.color_ramp.elements[0].color = _rgba(grain_color)
+    ramp.color_ramp.elements[1].position = 0.68
+    ramp.color_ramp.elements[1].color = _rgba(base_color)
+
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = bump_strength
+    bump.inputs["Distance"].default_value = 0.002
+
+    nt.links.new(tex_coord.outputs["Object"], noise.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
 def make_fresnel_xray_material(
     name: str,
     edge_color: str = "#38bdf8",
@@ -239,14 +280,16 @@ def make_fresnel_xray_material(
 
 
 # ---------------------------------------------------------------------------
-# Three Visual Style Presets: studio | clay | blueprint
+# Five Visual Style Presets:
+#   studio | clay | blueprint | drafting_ink | exploded_cutaway
 # ---------------------------------------------------------------------------
 
 def apply_style_preset(style: str = "studio") -> dict[str, Any]:
     """Build world shader, studio cyclorama / grid floor, lighting rig, and return material palette."""
     style = style.lower().strip()
-    if style not in ("studio", "clay", "blueprint"):
-        raise ValueError(f"Unknown style '{style}'. Choose from: studio, clay, blueprint")
+    valid = ("studio", "clay", "blueprint", "drafting_ink", "exploded_cutaway")
+    if style not in valid:
+        raise ValueError(f"Unknown style '{style}'. Choose from: {', '.join(valid)}")
 
     scene = bpy.context.scene
     world = bpy.data.worlds.new(name=f"World_{style}")
@@ -301,6 +344,69 @@ def apply_style_preset(style: str = "studio") -> dict[str, Any]:
                 emission_color="#38a3a5", emission_strength=0.45,
             ),
             "trajectory": make_pbr_material("ClayGold", "#e9a825", roughness=0.40, emission_color="#e9a825", emission_strength=1.2),
+        }
+
+    if style == "drafting_ink":
+        bg.inputs["Color"].default_value = _rgba("#f4efe4")
+        bg.inputs["Strength"].default_value = 0.95
+        paper_mat = make_paper_material("DraftingPaperStage", "#f5f0e4", "#e7dfd0", noise_scale=28.0, bump_strength=0.06)
+        _build_cyclorama(paper_mat, radius=16.0)
+        _add_subtle_grid(color="#c2b8a3", emission=0.0, extent=5.0, step=0.5, z=0.002, radius=0.0025)
+
+        _add_area_light("DraftKey", (4.5, -3.5, 6.0), (0.0, 0.0, 0.8), energy=480, size=5.5, color="#fffbf2")
+        _add_area_light("DraftFill", (-4.8, -2.5, 4.0), (0.0, 0.0, 0.8), energy=260, size=6.0, color="#eef5ff")
+
+        return {
+            "base": make_pbr_material("InkBasePaper", "#cfd6de", roughness=0.92),
+            "link_primary": make_paper_material("InkIvoryWash", "#faf6ec", "#ebe3d3", noise_scale=60.0, bump_strength=0.04),
+            "link_dark": make_pbr_material("InkSlateWash", "#8c99a8", roughness=0.90),
+            "accent": make_pbr_material("InkVermilion", "#d65a3c", roughness=0.84),
+            "glow_cyan": make_pbr_material("InkPrussian", "#2b6cb0", roughness=0.82),
+            "glow_coral": make_pbr_material("InkRedMarker", "#d64545", roughness=0.80),
+            "glow_green": make_pbr_material("InkTealMarker", "#2f855a", roughness=0.82),
+            "ellipsoid": make_pbr_material(
+                "InkVellumBlue", "#3b82b6", roughness=0.35, transmission=0.72, ior=1.08, alpha=0.65,
+                emission_color="#2b6cb0", emission_strength=0.25,
+            ),
+            "trajectory": make_pbr_material("InkOchreLine", "#c78524", roughness=0.80),
+            "ink_color": "#16202e",
+        }
+
+    if style == "exploded_cutaway":
+        bg.inputs["Color"].default_value = _rgba("#eef3f8")
+        bg.inputs["Strength"].default_value = 0.82
+        floor_mat = make_pbr_material("LabFloor", "#e4ebf3", metallic=0.04, roughness=0.36, coat=0.12)
+        _build_cyclorama(floor_mat, radius=16.0)
+        _add_subtle_grid(color="#b8c7d9", emission=0.0, extent=5.5, step=0.5, z=0.002, radius=0.003)
+
+        # Clean Branch Education high-readability 3-point clinical softbox lighting
+        _add_area_light("LabKey", (3.8, -4.0, 5.0), (0.5, 0.0, 0.7), energy=560, size=4.2, color="#ffffff")
+        _add_area_light("LabFill", (-4.4, -2.2, 3.2), (0.5, 0.0, 0.7), energy=260, size=5.0, color="#e0f2fe")
+        _add_area_light("LabRim", (-1.5, 4.2, 3.8), (0.5, 0.0, 0.8), energy=300, size=3.4, color="#fff7ed")
+
+        return {
+            "base": make_pbr_material("CutawayBase", "#333c48", metallic=0.35, roughness=0.42),
+            "link_primary": make_pbr_material("CutawayShellMatte", "#e5eaf0", metallic=0.08, roughness=0.34, coat=0.18),
+            "link_dark": make_pbr_material("CutawayCoreDark", "#262e3a", metallic=0.62, roughness=0.34),
+            "casing_ghost": make_pbr_material(
+                "CutawayGhostAcrylic", "#dbeafe", metallic=0.0, roughness=0.14,
+                transmission=0.78, ior=1.46, coat=0.35,
+            ),
+            "copper": make_pbr_material("ServoCopper", "#d4733b", metallic=0.96, roughness=0.22),
+            "steel": make_pbr_material("MachinedSteel", "#c7d1dc", metallic=0.95, roughness=0.20, coat=0.10),
+            "pcb_green": make_pbr_material("DriverPCB", "#0f6e43", metallic=0.05, roughness=0.32, coat=0.38),
+            "ic_black": make_pbr_material("ICPackage", "#181c22", metallic=0.08, roughness=0.45),
+            "gold": make_pbr_material("GoldPads", "#eab308", metallic=0.96, roughness=0.18),
+            "accent": make_pbr_material("SignalOrange", "#f97316", metallic=0.18, roughness=0.30, coat=0.25),
+            "glow_cyan": make_pbr_material("DataBusCyan", "#06b6d4", roughness=0.25, emission_color="#06b6d4", emission_strength=3.2),
+            "glow_coral": make_pbr_material("TorqueCoral", "#ef4444", roughness=0.30, emission_color="#ef4444", emission_strength=2.2),
+            "glow_green": make_pbr_material("SignalEmerald", "#10b981", roughness=0.30, emission_color="#10b981", emission_strength=2.0),
+            "ellipsoid": make_pbr_material(
+                "CutawayEllipsoid", "#0ea5e9", roughness=0.18, transmission=0.76, ior=1.35,
+                emission_color="#0ea5e9", emission_strength=0.45,
+            ),
+            "trajectory": make_pbr_material("ExplodedGuide", "#f59e0b", roughness=0.30, emission_color="#f59e0b", emission_strength=1.8),
+            "guide_axis": make_pbr_material("DashedAxisMat", "#475569", roughness=0.55),
         }
 
     # blueprint (Engineering X-Ray / CAD Blueprint)
@@ -361,10 +467,17 @@ def _build_cyclorama(material: Any, radius: float = 16.0) -> Any:
     return obj
 
 
-def _add_subtle_grid(color: str, emission: float, extent: float = 5.0, step: float = 0.5, z: float = 0.002) -> Any:
+def _add_subtle_grid(
+    color: str,
+    emission: float,
+    extent: float = 5.0,
+    step: float = 0.5,
+    z: float = 0.002,
+    radius: float = 0.0045,
+) -> Any:
     curve = bpy.data.curves.new("FloorGridCurve", type="CURVE")
     curve.dimensions = "3D"
-    curve.bevel_depth = 0.0045
+    curve.bevel_depth = radius
     curve.bevel_resolution = 1
 
     n = int(round(extent / step))
@@ -573,4 +686,212 @@ def add_curve_ribbon(
     bpy.context.collection.objects.link(obj)
     if material:
         obj.data.materials.append(material)
+    return obj
+
+
+# ---------------------------------------------------------------------------
+# Technical Drafting Line Art & Exploded-Cutaway Primitives (Blender 5.2+)
+# ---------------------------------------------------------------------------
+
+def get_or_create_collection(name: str) -> Any:
+    col = bpy.data.collections.get(name)
+    if col is None:
+        col = bpy.data.collections.new(name)
+        bpy.context.scene.collection.children.link(col)
+    return col
+
+
+def move_objects_to_collection(objects: list[Any], collection: Any) -> None:
+    for obj in objects:
+        for col in list(obj.users_collection):
+            col.objects.unlink(obj)
+        collection.objects.link(obj)
+
+
+def add_line_art_overlay(
+    name: str = "TechnicalLineArt",
+    source_collection: Any = None,
+    ink_color: str = "#16202e",
+    radius: float = 0.0055,
+    crease_deg: float = 138.0,
+) -> Any:
+    """Add Blender 5.2 Grease Pencil v3 Line Art modifier tracing silhouettes, creases & intersections."""
+    bpy.ops.object.grease_pencil_add(type="EMPTY")
+    gp = bpy.context.active_object
+    gp.name = name
+
+    layer = gp.data.layers.new("InkLines", set_active=True)
+    layer.frames.new(1)
+
+    mat = bpy.data.materials.new(f"{name}_Mat")
+    bpy.data.materials.create_gpencil_data(mat)
+    mat.grease_pencil.color = _rgba(ink_color)
+    gp.data.materials.append(mat)
+
+    mod = gp.modifiers.new("LineArt", type="LINEART")
+    if source_collection is not None:
+        mod.source_type = "COLLECTION"
+        mod.source_collection = source_collection
+    else:
+        mod.source_type = "SCENE"
+    mod.target_layer = "InkLines"
+    mod.target_material = mat
+    mod.radius = radius
+    mod.use_contour = True
+    mod.use_crease = True
+    mod.crease_threshold = math.radians(crease_deg)
+    mod.use_intersection = True
+    mod.use_material = True
+    return gp
+
+
+def add_dashed_axis(
+    name: str,
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    dash_len: float = 0.032,
+    gap_len: float = 0.022,
+    radius: float = 0.004,
+    material: Any = None,
+    parent: Any = None,
+) -> Any:
+    """Create a crisp 3D dashed alignment line between p0 and p1 for exploded assemblies."""
+    v0, v1 = Vector(p0), Vector(p1)
+    diff = v1 - v0
+    total = diff.length
+    if total < 1e-4:
+        return None
+    u = diff / total
+
+    curve = bpy.data.curves.new(f"{name}Curve", type="CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = radius
+    curve.bevel_resolution = 2
+
+    t = 0.0
+    while t < total:
+        t_end = min(total, t + dash_len)
+        sp = curve.splines.new("POLY")
+        sp.points.add(1)
+        a = v0 + u * t
+        b = v0 + u * t_end
+        sp.points[0].co = (a.x, a.y, a.z, 1.0)
+        sp.points[1].co = (b.x, b.y, b.z, 1.0)
+        t += dash_len + gap_len
+
+    obj = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(obj)
+    if material:
+        obj.data.materials.append(material)
+    if parent:
+        obj.parent = parent
+    return obj
+
+
+def add_gear_ring(
+    name: str,
+    outer_r: float = 0.11,
+    inner_r: float = 0.072,
+    thickness: float = 0.032,
+    teeth: int = 24,
+    tooth_depth: float = 0.014,
+    location: tuple[float, float, float] = (0, 0, 0),
+    rotation: tuple[float, float, float] = (0, 0, 0),
+    material: Any = None,
+    parent: Any = None,
+) -> Any:
+    """Procedural extruded precision spur/harmonic gear ring mesh."""
+    mesh = bpy.data.meshes.new(f"{name}Mesh")
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+
+    n = teeth * 4
+    hz = thickness * 0.5
+    verts: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, int, int, int]] = []
+
+    for i in range(n):
+        ang = 2.0 * math.pi * i / n
+        phase = i % 4
+        r_out = outer_r + tooth_depth if phase in (1, 2) else outer_r
+        c, s = math.cos(ang), math.sin(ang)
+        # 4 verts per angular slice: outer_bot, outer_top, inner_top, inner_bot
+        verts.append((r_out * c, r_out * s, -hz))
+        verts.append((r_out * c, r_out * s, hz))
+        verts.append((inner_r * c, inner_r * s, hz))
+        verts.append((inner_r * c, inner_r * s, -hz))
+
+    for i in range(n):
+        j = (i + 1) % n
+        b0, b1 = 4 * i, 4 * j
+        faces.append((b0 + 0, b1 + 0, b1 + 1, b0 + 1))  # outer rim
+        faces.append((b0 + 1, b1 + 1, b1 + 2, b0 + 2))  # top ring
+        faces.append((b0 + 2, b1 + 2, b1 + 3, b0 + 3))  # inner bore
+        faces.append((b0 + 3, b1 + 3, b1 + 0, b0 + 0))  # bottom ring
+
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj.location = Vector(location)
+    obj.rotation_euler = Euler(rotation, "XYZ")
+    set_smooth_bevel(obj, width=0.0018, segments=2)
+    if material:
+        obj.data.materials.append(material)
+    if parent:
+        obj.parent = parent
+    return obj
+
+
+def add_half_shell_cylinder(
+    name: str,
+    outer_r: float = 0.145,
+    inner_r: float = 0.128,
+    depth: float = 0.14,
+    span_deg: float = 215.0,
+    start_deg: float = 20.0,
+    segments: int = 36,
+    location: tuple[float, float, float] = (0, 0, 0),
+    rotation: tuple[float, float, float] = (0, 0, 0),
+    material: Any = None,
+    parent: Any = None,
+) -> Any:
+    """Clean architectural cutaway cylindrical shell (open wedge exposes interior)."""
+    mesh = bpy.data.meshes.new(f"{name}Mesh")
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+
+    hz = depth * 0.5
+    verts: list[tuple[float, float, float]] = []
+    faces: list[tuple[int, int, int, int]] = []
+    a0 = math.radians(start_deg)
+    da = math.radians(span_deg) / segments
+
+    for i in range(segments + 1):
+        ang = a0 + i * da
+        c, s = math.cos(ang), math.sin(ang)
+        verts.append((outer_r * c, outer_r * s, -hz))
+        verts.append((outer_r * c, outer_r * s, hz))
+        verts.append((inner_r * c, inner_r * s, hz))
+        verts.append((inner_r * c, inner_r * s, -hz))
+
+    for i in range(segments):
+        b0, b1 = 4 * i, 4 * (i + 1)
+        faces.append((b0 + 0, b1 + 0, b1 + 1, b0 + 1))
+        faces.append((b0 + 1, b1 + 1, b1 + 2, b0 + 2))
+        faces.append((b0 + 2, b1 + 2, b1 + 3, b0 + 3))
+        faces.append((b0 + 3, b1 + 3, b1 + 0, b0 + 0))
+
+    # End cut faces showing real wall thickness
+    faces.append((0, 1, 2, 3))
+    e = 4 * segments
+    faces.append((e + 0, e + 3, e + 2, e + 1))
+
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj.location = Vector(location)
+    obj.rotation_euler = Euler(rotation, "XYZ")
+    set_smooth_bevel(obj, width=0.003, segments=2)
+    if material:
+        obj.data.materials.append(material)
+    if parent:
+        obj.parent = parent
     return obj
