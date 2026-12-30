@@ -14,6 +14,7 @@
 | [`daily-secretary`](./daily-secretary/SKILL.md) | Personal AI secretary for daily or on-demand conversation patrol, session hygiene triage, INTP curiosity radar, and strict work/personal sanitization boundaries. |
 | [`deep-research`](./deep-research/SKILL.md) | Multi-agent parallel research workflow for broad surveys, multi-angle investigations, and grounded technical reports. |
 | [`gemini-frontend-design`](./gemini-frontend-design/SKILL.md) | Design and build polished websites and web apps with strong visual direction, typography, color, imagery, and motion. |
+| [`grill-me`](./grill-me/SKILL.md) | Relentless decision-tree adversarial design interviewer: stress-tests plans, architectures, and research ideas in dependency-ordered frontier rounds with opinionated defaults before writing any code. |
 | [`marimo-interactive-debug`](./marimo-interactive-debug/SKILL.md) | Create, edit, and interactively debug Marimo reactive Python notebooks (`.py`) with `uv` and `--watch` live reload. |
 | [`reading-digest`](./reading-digest/SKILL.md) | AI-Native paper and technical article reading workflow into Obsidian `second_brain` with first-principles synthesis and sanitization checks. |
 | [`robot-ops-preflight`](./robot-ops-preflight/SKILL.md) | Strictly read-only one-command cluster preflight (Chrony NTP sync/regression, ROS 2 RMW/Domain process drift, GPU VRAM, gateway HTTP health) via machine-local `~/.config/robot-ops-preflight/targets.json`. |
