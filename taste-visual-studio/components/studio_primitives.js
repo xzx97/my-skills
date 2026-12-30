@@ -252,14 +252,15 @@
   /**
    * Render interactive Profiling Waterfall bars for bento_precision.
    */
-  TVS.renderWaterfall = function (containerEl, spans, budgetMs, probeEl) {
+  TVS.renderWaterfall = function (containerEl, spans, budgetMs, probeEl, unit) {
     if (!containerEl) return;
+    const u = unit || 'ms';
     let cursor = 0;
     const rows = spans.map(function (sp, idx) {
       const start = sp.start !== undefined ? sp.start : cursor;
       cursor = start + sp.ms;
       const leftPct = Math.min(96, (start / budgetMs) * 100);
-      const widthPct = Math.max(3, Math.min(100 - leftPct, (sp.ms / budgetMs) * 100));
+      const widthPct = Math.max(4, Math.min(100 - leftPct, (sp.ms / budgetMs) * 100));
       return { sp: sp, idx: idx, start: start, leftPct: leftPct, widthPct: widthPct };
     });
 
@@ -268,10 +269,10 @@
         '<div data-wf-idx="' + r.idx + '" style="margin-bottom:10px; cursor:pointer;">' +
         '<div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">' +
         '<span style="color:var(--tvs-muted);">' + r.sp.label + '</span>' +
-        '<span class="tvs-tnum" style="font-family:var(--tvs-font-mono); color:' + (r.sp.textColor || 'var(--tvs-ink)') + ';">' + r.sp.ms + ' ms</span>' +
+        '<span class="tvs-tnum" style="font-family:var(--tvs-font-mono); color:' + (r.sp.textColor || 'var(--tvs-ink)') + ';">' + r.sp.ms + ' ' + u + '</span>' +
         '</div>' +
         '<div style="height:20px; border-radius:6px; background:var(--tvs-bar-track); overflow:hidden;">' +
-        '<div class="tvs-wf-bar" style="height:100%; border-radius:6px; margin-left:' + r.leftPct.toFixed(1) + '%; width:' + r.widthPct.toFixed(1) + '%; background:' + r.sp.color + '; display:flex; align-items:center; padding:0 8px; font-size:10px; font-weight:700; color:' + (r.sp.barText || '#ffffff') + ';">' +
+        '<div class="tvs-wf-bar" style="height:100%; border-radius:6px; margin-left:' + r.leftPct.toFixed(1) + '%; width:' + r.widthPct.toFixed(1) + '%; background:' + r.sp.color + '; display:flex; align-items:center; padding:0 8px; font-size:10px; font-weight:700; white-space:nowrap; color:' + (r.sp.barText || '#ffffff') + ';">' +
         (r.sp.tag || '') +
         '</div></div></div>'
       );
@@ -282,7 +283,7 @@
         const r = rows[idx];
         if (!r) return;
         const pct = Math.round((r.sp.ms / Math.max(1, cursor)) * 100);
-        probeEl.textContent = r.sp.label + ' · 起点 ' + r.start + 'ms · 耗时 ' + r.sp.ms + 'ms（占 ' + pct + '%）' + (r.sp.note ? ' — ' + r.sp.note : '');
+        probeEl.textContent = r.sp.label + ' · 耗时 ' + r.sp.ms + ' ' + u + '（相对占比 ' + pct + '%）' + (r.sp.note ? ' — ' + r.sp.note : '');
       };
       containerEl.querySelectorAll('[data-wf-idx]').forEach(function (el) {
         const idx = Number(el.getAttribute('data-wf-idx'));

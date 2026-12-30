@@ -28,6 +28,12 @@ html.tvs-still [data-theme="editorial_atelier"] .tvs-pen-stroke {
   animation: none !important;
 }
 
+html.tvs-still [data-theme="editorial_atelier"] .tvs-wash-layer {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-theme="editorial_atelier"] * {
     animation-duration: 0.01ms !important;
