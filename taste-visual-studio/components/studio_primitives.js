@@ -279,11 +279,13 @@
     }).join('');
 
     if (probeEl) {
+      const totalVal = rows.reduce(function (acc, item) { return acc + item.sp.ms; }, 0);
+      const metricWord = (u === 'ms' || u === 's') ? '耗时' : '占比统计';
       const show = function (idx) {
         const r = rows[idx];
         if (!r) return;
-        const pct = Math.round((r.sp.ms / Math.max(1, cursor)) * 100);
-        probeEl.textContent = r.sp.label + ' · 耗时 ' + r.sp.ms + ' ' + u + '（相对占比 ' + pct + '%）' + (r.sp.note ? ' — ' + r.sp.note : '');
+        const pct = Math.round((r.sp.ms / Math.max(1, totalVal)) * 100);
+        probeEl.textContent = r.sp.label + ' · ' + metricWord + ' ' + r.sp.ms + ' ' + u + '（占 ' + pct + '%）' + (r.sp.note ? ' — ' + r.sp.note : '');
       };
       containerEl.querySelectorAll('[data-wf-idx]').forEach(function (el) {
         const idx = Number(el.getAttribute('data-wf-idx'));
