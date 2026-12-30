@@ -1,0 +1,60 @@
+/* Theme Tokens: eink_monograph (A3 E-Ink Monochrome LaTeX Booktabs) */
+[data-theme="eink_monograph"] {
+  --tvs-bg: #ecebe5;
+  --tvs-surface: #e3e2db;
+  --tvs-surface-active: #dad9d0;
+  --tvs-ink: #3d3d39;
+  --tvs-ink-strong: #2c2c29;
+  --tvs-muted: #6c6b65;
+  --tvs-subtle: #8b8a83;
+  --tvs-hairline: #cccbc2;
+  --tvs-accent: #4c4c47;
+  --tvs-accent-ink: #2c2c29;
+  --tvs-font-display: Georgia, "Songti SC", "Noto Serif CJK SC", "Times New Roman", serif;
+  --tvs-font-body: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  --tvs-font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --tvs-font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+body[data-theme="eink_monograph"] {
+  background-color: var(--tvs-bg);
+  background-image: radial-gradient(rgba(95, 92, 82, 0.05) 0.7px, transparent 0.7px);
+  background-size: 11px 11px;
+  color: var(--tvs-ink);
+  font-family: var(--tvs-font-body);
+  line-height: 1.7;
+}
+
+[data-theme="eink_monograph"] .tvs-equation {
+  background: var(--tvs-surface);
+  padding: 14px 18px;
+  text-align: center;
+  font-style: italic;
+  border-radius: 3px;
+}
+
+[data-theme="eink_monograph"] .tvs-booktabs {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--tvs-font-ui);
+}
+
+[data-theme="eink_monograph"] .tvs-booktabs thead tr {
+  border-top: 1.5px solid var(--tvs-ink-strong);
+  border-bottom: 1px solid var(--tvs-ink-strong);
+}
+
+[data-theme="eink_monograph"] .tvs-booktabs tbody {
+  border-bottom: 1.5px solid var(--tvs-ink-strong);
+}
+
+[data-theme="eink_monograph"] .tvs-booktabs th,
+[data-theme="eink_monograph"] .tvs-booktabs td {
+  padding: 8px 10px;
+  text-align: left;
+}
+
+[data-theme="eink_monograph"] .tvs-booktabs tbody tr[data-selected="true"] {
+  background: var(--tvs-surface-active);
+  font-weight: 600;
+}

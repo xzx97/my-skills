@@ -1,0 +1,100 @@
+/* Theme Tokens: retro_pixel_os (12 Classic OS <-> GameBoy Pocket LCD) */
+:root,
+[data-theme="retro_pixel_os"][data-mode="mac"] {
+  --tvs-bg: #d6dbe0;
+  --tvs-window: #fafbfd;
+  --tvs-titlebar: #eceff4;
+  --tvs-ink: #1a1d24;
+  --tvs-muted: #586070;
+  --tvs-cell-empty: #e5e8ee;
+  --tvs-seg-1: #5c7aea;
+  --tvs-seg-2: #2e9e5b;
+  --tvs-seg-3: #d1493e;
+  --tvs-seg-ok: #2e9e5b;
+  --tvs-badge-ok: #d4f5e2;
+  --tvs-badge-warn: #fde2df;
+  --tvs-active-bg: #2b59c3;
+  --tvs-active-ink: #ffffff;
+  --tvs-font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+[data-theme="retro_pixel_os"][data-mode="gb"] {
+  --tvs-bg: #c5cfa3;
+  --tvs-window: #d5dfb5;
+  --tvs-titlebar: #b8c693;
+  --tvs-ink: #1e341a;
+  --tvs-muted: #48613e;
+  --tvs-cell-empty: rgba(30, 52, 26, 0.12);
+  --tvs-seg-1: #6e8555;
+  --tvs-seg-2: #46613a;
+  --tvs-seg-3: #1e341a;
+  --tvs-seg-ok: #2d4a26;
+  --tvs-badge-ok: #9bb072;
+  --tvs-badge-warn: #b5be8e;
+  --tvs-active-bg: #2d4a26;
+  --tvs-active-ink: #d5dfb5;
+}
+
+body[data-theme="retro_pixel_os"] {
+  background-color: var(--tvs-bg);
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.25) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.25) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.25) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.25) 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+  color: var(--tvs-ink);
+  font-family: var(--tvs-font-mono);
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-win {
+  background: var(--tvs-window);
+  border: 2px solid var(--tvs-ink);
+  box-shadow: 3px 3px 0 var(--tvs-ink);
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-titlebar {
+  background: var(--tvs-titlebar);
+  border-bottom: 2px solid var(--tvs-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-pinstripe {
+  height: 10px;
+  flex: 1;
+  margin: 0 10px;
+  opacity: 0.35;
+  background-image: repeating-linear-gradient(0deg, currentColor 0px, currentColor 1px, transparent 1px, transparent 3px);
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-btn {
+  background: var(--tvs-window);
+  color: var(--tvs-ink);
+  border: 2px solid var(--tvs-ink);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18), inset 2px 2px 0 rgba(255, 255, 255, 0.7);
+  padding: 4px 10px;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-btn[aria-pressed="true"] {
+  background: var(--tvs-active-bg);
+  color: var(--tvs-active-ink);
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-meter {
+  display: flex;
+  gap: 2px;
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-cell {
+  flex: 1;
+  height: 16px;
+  border: 1.5px solid var(--tvs-ink);
+  background: var(--tvs-cell-empty);
+}

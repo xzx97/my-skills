@@ -1,0 +1,61 @@
+/* Theme Tokens: ink_wash_xuan (11 Raw Xuan Paper & Five-Grade Ink) */
+[data-theme="ink_wash_xuan"] {
+  --tvs-bg: #f4f0e6;
+  --tvs-surface: rgba(232, 226, 212, 0.42);
+  --tvs-ink: #383633;
+  --tvs-ink-strong: #262523;
+  --tvs-muted: #66635c;
+  --tvs-subtle: #8d8980;
+  --tvs-hairline: #ddd7c9;
+  --tvs-accent: #b24c3d;
+  --tvs-accent-soft: rgba(178, 76, 61, 0.1);
+  --tvs-ink-dark: #3e3c38;
+  --tvs-ink-mid: #6f6c65;
+  --tvs-ink-wash: #c7c1b3;
+  --tvs-font-display: "Songti SC", "Noto Serif CJK SC", "STSong", Georgia, serif;
+  --tvs-font-body: "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  --tvs-font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+body[data-theme="ink_wash_xuan"] {
+  background-color: var(--tvs-bg);
+  background-image:
+    radial-gradient(rgba(92, 82, 68, 0.055) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(140, 128, 108, 0.04) 1px, transparent 1px);
+  background-size: 13px 13px, 29px 29px;
+  background-position: 0 0, 7px 11px;
+  color: var(--tvs-ink);
+  font-family: var(--tvs-font-body);
+  line-height: 1.8;
+}
+
+[data-theme="ink_wash_xuan"] .tvs-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--tvs-accent);
+  color: var(--tvs-accent);
+  background: rgba(178, 76, 61, 0.04);
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.05;
+  cursor: pointer;
+}
+
+[data-theme="ink_wash_xuan"] .tvs-ink-btn {
+  border: 1px solid #cfc9bc;
+  background: transparent;
+  color: var(--tvs-ink-dark);
+  padding: 5px 12px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+[data-theme="ink_wash_xuan"] .tvs-ink-btn[aria-pressed="true"] {
+  background: var(--tvs-ink-dark);
+  border-color: var(--tvs-ink-dark);
+  color: var(--tvs-bg);
+}

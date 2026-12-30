@@ -1,0 +1,71 @@
+/* Theme Tokens: academic_sage (A1 Warm Ivory Sage <-> A6 Warm Charcoal Study) */
+:root,
+[data-theme="academic_sage"][data-mode="light"] {
+  --tvs-bg: #f7f5ef;
+  --tvs-surface: #efece4;
+  --tvs-surface-alt: #eef2ec;
+  --tvs-ink: #383733;
+  --tvs-ink-strong: #2b2a27;
+  --tvs-muted: #6f6d66;
+  --tvs-subtle: #8b887f;
+  --tvs-hairline: #e2dfd5;
+  --tvs-accent: #7c9481;
+  --tvs-accent-soft: #dce5dc;
+  --tvs-accent-ink: #435a47;
+  --tvs-secondary: #b38976;
+  --tvs-secondary-ink: #8f6958;
+  --tvs-font-display: Georgia, "Songti SC", "Noto Serif CJK SC", "STSong", serif;
+  --tvs-font-body: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --tvs-font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  --tvs-radius: 8px;
+}
+
+[data-theme="academic_sage"][data-mode="dark"] {
+  --tvs-bg: #232220;
+  --tvs-surface: #2b2926;
+  --tvs-surface-alt: #292f2b;
+  --tvs-ink: #c9c4b8;
+  --tvs-ink-strong: #dcd7cb;
+  --tvs-muted: #989388;
+  --tvs-subtle: #7d7970;
+  --tvs-hairline: #383531;
+  --tvs-accent: #8da592;
+  --tvs-accent-soft: #313b33;
+  --tvs-accent-ink: #b2cbb7;
+  --tvs-secondary: #baa082;
+  --tvs-secondary-ink: #cbb499;
+}
+
+body[data-theme="academic_sage"] {
+  background-color: var(--tvs-bg);
+  color: var(--tvs-ink);
+  font-family: var(--tvs-font-body);
+  line-height: 1.72;
+}
+
+[data-theme="academic_sage"] .tvs-title {
+  font-family: var(--tvs-font-display);
+  color: var(--tvs-ink-strong);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+[data-theme="academic_sage"] .tvs-theorem {
+  background: var(--tvs-surface);
+  border-left: 2px solid var(--tvs-accent);
+  box-shadow: 0 0 0 1px var(--tvs-hairline);
+  border-radius: var(--tvs-radius);
+}
+
+[data-theme="academic_sage"] .tvs-term {
+  border-bottom: 1.5px solid var(--tvs-hairline);
+  color: var(--tvs-accent-ink);
+  cursor: pointer;
+  padding-bottom: 1px;
+}
+
+[data-theme="academic_sage"] .tvs-term[aria-pressed="true"],
+[data-theme="academic_sage"] .tvs-term:hover {
+  border-bottom-color: var(--tvs-accent);
+  background: var(--tvs-accent-soft);
+}

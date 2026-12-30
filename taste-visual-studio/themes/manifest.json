@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "studio_name": "taste-visual-studio",
+  "themes": [
+    {
+      "id": "academic_sage",
+      "name_zh": "低对比学术 · 暖宣纸鼠尾草 / 暖炭夜读",
+      "name_en": "Academic Sage & Night Study",
+      "modes": ["light", "dark"],
+      "default_mode": "light",
+      "route_keywords": ["论文", "精读", "数学", "推导", "学术", "paper", "theory", "loss", "bayes", "proof"],
+      "signature_components": ["InlineScrubber", "MarginaliaInspector", "SoftTheoremTabs", "DualMetricComparison"],
+      "motion_physics": "quiet_editorial",
+      "lint_rules": {
+        "forbid_colors": ["#000000", "#000", "#ff0000", "#0000ff", "#ff00ff", "#a855f7", "#00ffff", "#dc2626"],
+        "require_patterns": ["--tvs-bg", "prefers-reduced-motion"],
+        "forbid_easings": ["bounce", "steps("],
+        "max_box_shadow_blur_px": 12
+      }
+    },
+    {
+      "id": "eink_monograph",
+      "name_zh": "电子墨水屏 · 纯粹灰墨专著",
+      "name_en": "E-Ink Monochrome Monograph",
+      "modes": ["mono"],
+      "default_mode": "mono",
+      "route_keywords": ["证明", "三线表", "消融", "专著", "latex", "monograph", "ablation", "eink"],
+      "signature_components": ["BooktabsSelector", "ProofDrawer", "EquationCallout"],
+      "motion_physics": "eink_snap",
+      "lint_rules": {
+        "forbid_colors": ["#000000", "#000", "#ff0000", "#00ff00", "#0000ff", "#a855f7", "#ec4899", "#f97316"],
+        "require_patterns": ["--tvs-bg", "prefers-reduced-motion"],
+        "forbid_easings": ["cubic-bezier(0.34, 1.45", "bounce"],
+        "max_box_shadow_blur_px": 4
+      }
+    },
+    {
+      "id": "editorial_atelier",
+      "name_zh": "钢笔淡彩 · 杂志知识分子风",
+      "name_en": "Editorial Line & Wash Atelier",
+      "modes": ["cream"],
+      "default_mode": "cream",
+      "route_keywords": ["封面", "杂志", "钢笔淡彩", "知识分子", "长文", "综述", "atelier", "cover", "editorial"],
+      "signature_components": ["WatercolorSwatchStage", "EditorialUnderlineSwitcher", "PenDrawSvg"],
+      "motion_physics": "pen_and_wash",
+      "supports_deluxe_spot_art": true,
+      "spot_art_bg_hex": "#F6F3EB",
+      "lint_rules": {
+        "forbid_colors": ["#000000", "#a855f7", "#00ffff", "#ff00ff"],
+        "require_patterns": ["--tvs-bg", "prefers-reduced-motion"],
+        "forbid_easings": ["steps("],
+        "max_box_shadow_blur_px": 8
+      }
+    },
+    {
+      "id": "ink_wash_xuan",
+      "name_zh": "水墨宣纸 · 淡墨山水",
+      "name_en": "Ink-Wash Xuan Paper",
+      "modes": ["xuan"],
+      "default_mode": "xuan",
+      "route_keywords": ["水墨", "宣纸", "随笔", "第一性原理", "范式", "意境", "哲学", "ink", "xuan"],
+      "signature_components": ["InkMountainCanvas", "CinnabarSealToggle", "SmoothScrubber"],
+      "motion_physics": "ink_bleed",
+      "supports_deluxe_spot_art": true,
+      "spot_art_bg_hex": "#F4F0E6",
+      "lint_rules": {
+        "forbid_colors": ["#000000", "#00ffff", "#a855f7", "#ff00ff", "#2563eb"],
+        "require_patterns": ["--tvs-bg", "prefers-reduced-motion"],
+        "forbid_easings": ["steps(", "bounce"],
+        "max_box_shadow_blur_px": 8
+      }
+    },
+    {
+      "id": "industrial_hardware",
+      "name_zh": "博朗 / TE 工业硬件面板",
+      "name_en": "Braun / TE Industrial Hardware",
+      "modes": ["panel"],
+      "default_mode": "panel",
+      "route_keywords": ["机器人", "真机", "硬件", "传感器", "控制", "延迟", "带宽", "执行器", "hardware", "robotics"],
+      "signature_components": ["HardwareStepper", "TactileToggleSwitch", "LcdReadout", "StatusLed"],
+      "motion_physics": "spring_detent",
+      "lint_rules": {
+        "forbid_colors": ["#a855f7", "#ff00ff", "#ec4899"],
+        "require_patterns": ["--tvs-bg", "prefers-reduced-motion"],
+        "forbid_easings": ["steps("],
+        "max_box_shadow_blur_px": 18
+      }
+    },
+    {
+      "id": "bento_precision",
+      "name_zh": "现代高密度仪表 · 柔光便当 / Linear 暗黑",
+      "name_en": "Bento Soft & Linear Precision",
+      "modes": ["light", "dark"],
+      "default_mode": "light",
+      "route_keywords": ["周报", "成果", "star", "压测", "profiling", "benchmark", "归因", "总结", "bento", "linear"],
+      "signature_components": ["ModeSwitcher", "WaterfallProbe", "BentoKpiTile", "SmoothScrubber"],
+      "motion_physics": "crisp_precision",
+      "lint_rules": {
+        "forbid_colors": ["#ff00ff", "#00ff00"],
+        "require_patterns": ["--tvs-bg", "prefers-reduced-motion"],
+        "forbid_easings": ["steps("],
+        "max_box_shadow_blur_px": 24
+      }
+    },
+    {
+      "id": "retro_pixel_os",
+      "name_zh": "复古像素 · Classic OS / GameBoy 掌机",
+      "name_en": "Retro Pixel OS & GameBoy",
+      "modes": ["mac", "gb"],
+      "default_mode": "mac",
+      "route_keywords": ["像素", "踩坑", "避雷", "趣味", "极客", "复古", "图鉴", "pixel", "retro", "gameboy"],
+      "signature_components": ["PixelMeter", "PixelStepper", "PixelSkinSwitcher", "ClassicWindow"],
+      "motion_physics": "discrete_steps",
+      "lint_rules": {
+        "forbid_colors": ["#a855f7", "#ff00ff"],
+        "require_patterns": ["--tvs-bg", "steps(", "prefers-reduced-motion"],
+        "forbid_easings": ["ease-in-out", "cubic-bezier("],
+        "max_box_shadow_blur_px": 0
+      }
+    }
+  ]
+}

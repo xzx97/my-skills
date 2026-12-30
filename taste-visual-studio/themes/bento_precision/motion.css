@@ -1,0 +1,20 @@
+/* Motion Physics: bento_precision (crisp_precision — engineered deceleration) */
+[data-theme="bento_precision"] .tvs-pill-btn,
+[data-theme="bento_precision"] .tvs-tile {
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="bento_precision"] .tvs-wf-bar {
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              margin-left 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="bento_precision"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

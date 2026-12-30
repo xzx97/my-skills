@@ -1,0 +1,21 @@
+/* Motion Physics: eink_monograph (eink_snap — ultra-brief monochrome refresh) */
+[data-theme="eink_monograph"] .tvs-booktabs tbody tr,
+[data-theme="eink_monograph"] .tvs-drawer-btn {
+  transition: background-color 110ms ease-out, color 110ms ease-out;
+}
+
+[data-theme="eink_monograph"] .tvs-proof-body {
+  animation: tvs-eink-refresh 130ms ease-out both;
+}
+
+@keyframes tvs-eink-refresh {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="eink_monograph"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

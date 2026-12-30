@@ -54,8 +54,9 @@ Destination folders inside `<second_brain_dir>`:
    python3 "$HOME/.gemini/config/skills/daily-secretary/scripts/patrol_collect.py" check-sanitize "<written_note_path>"
    ```
    - Fix any private IPs, company codenames, or local home paths immediately.
-4. **Update Curiosity Radar (optional)**: If the paper sparks a deeper systemic question worth investigating later, append a 1-line sanitized entry to `<second_brain_dir>/00_Inbox/curiosity_backlog.md`.
-5. **Sync hint**: Remind the user (or commit/push if explicitly asked) so `second_brain` syncs cleanly via GitHub.
+4. **Optional Interactive Visual Companion (`taste-visual-studio`)**: For high-leverage papers or synthesis topics, optionally invoke the `taste-visual-studio` skill (`academic_sage` or `eink_monograph` theme by default) to generate an offline interactive explainer (`03_Visuals/interactive/YYYY-MM-DD_<slug>.html`) plus a 2× compressed summary image (`03_Visuals/assets/YYYY-MM-DD_<slug>.webp`, `<300 KB`), embed `![[YYYY-MM-DD_<slug>.webp]]` in the note, and run `check-sanitize` on the generated HTML as well.
+5. **Update Curiosity Radar (optional)**: If the paper sparks a deeper systemic question worth investigating later, append a 1-line sanitized entry to `<second_brain_dir>/00_Inbox/curiosity_backlog.md`.
+6. **Sync hint**: Remind the user (or commit/push if explicitly asked) so `second_brain` syncs cleanly via GitHub.
 
 ### 2. Digest Unread Web Clippings (`00_Inbox/Clippings/`)
 

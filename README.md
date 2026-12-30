@@ -19,6 +19,7 @@
 | [`reading-digest`](./reading-digest/SKILL.md) | AI-Native paper and technical article reading workflow into Obsidian `second_brain` with first-principles synthesis and sanitization checks. |
 | [`robot-ops-preflight`](./robot-ops-preflight/SKILL.md) | Strictly read-only one-command cluster preflight (Chrony NTP sync/regression, ROS 2 RMW/Domain process drift, GPU VRAM, gateway HTTP health) via machine-local `~/.config/robot-ops-preflight/targets.json`. |
 | [`sync-my-skills`](./sync-my-skills/SKILL.md) | Automatically pull cloud skill updates, push local skills after hygiene audits, sync to remote SSH containers, or install unattended periodic cron auto-sync. |
+| [`taste-visual-studio`](./taste-visual-studio/SKILL.md) | Personal frontend visual & interactive asset studio combining Taste Craft anti-slop guardrails with 7 orthogonal style triads (Visual × Interaction × Motion Physics: `academic_sage`, `eink_monograph`, `editorial_atelier`, `ink_wash_xuan`, `industrial_hardware`, `bento_precision`, `retro_pixel_os`), reusable zero-dependency Vanilla JS primitives, headless-Chrome dual-scale self-check, and `?export=still` 2× compressed PNG/WebP export. |
 | [`ubuntu-app-launcher`](./ubuntu-app-launcher/SKILL.md) | Generate `.desktop` shortcuts and icons on Ubuntu/Linux for portable apps, Electron bundles, AppImages, and standalone binaries. |
 | [`uv-python-project`](./uv-python-project/SKILL.md) | Enforce modern Python project management, virtual environments, dependencies, and test/script execution via `uv`. |
 
@@ -50,4 +51,5 @@ Run all skill self-test suites:
 ```bash
 python3 -m unittest discover -s ~/.gemini/config/skills/agent-project-bootstrap/tests -v
 python3 -m unittest discover -s ~/.gemini/config/skills/sync-my-skills/tests -v
+python3 -m unittest discover -s ~/.gemini/config/skills/taste-visual-studio/tests -v
 ```

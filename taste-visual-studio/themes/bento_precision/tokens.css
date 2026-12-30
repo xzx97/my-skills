@@ -1,0 +1,83 @@
+/* Theme Tokens: bento_precision (03 Apple Bento Light <-> 06 Linear Precision Dark) */
+:root,
+[data-theme="bento_precision"][data-mode="light"] {
+  --tvs-bg: #f5f5f7;
+  --tvs-surface: #ffffff;
+  --tvs-surface-subtle: #ececf0;
+  --tvs-hero-bg: linear-gradient(135deg, #0f766e, #059669);
+  --tvs-hero-warn-bg: linear-gradient(135deg, #1e293b, #334155);
+  --tvs-ink: #1d1d1f;
+  --tvs-ink-strong: #111113;
+  --tvs-muted: #6e6e73;
+  --tvs-hairline: rgba(0, 0, 0, 0.08);
+  --tvs-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  --tvs-accent: #0071e3;
+  --tvs-accent-soft: #ebf5ff;
+  --tvs-ok: #059669;
+  --tvs-warn: #d9304f;
+  --tvs-bar-track: #e8e8ed;
+  --tvs-radius: 16px;
+  --tvs-font-body: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --tvs-font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="bento_precision"][data-mode="dark"] {
+  --tvs-bg: #0b0d12;
+  --tvs-surface: #12151e;
+  --tvs-surface-subtle: #191d29;
+  --tvs-hero-bg: linear-gradient(135deg, #0d3b38, #125648);
+  --tvs-hero-warn-bg: linear-gradient(135deg, #1a1f2e, #252b3d);
+  --tvs-ink: #f1f5f9;
+  --tvs-ink-strong: #ffffff;
+  --tvs-muted: #94a3b8;
+  --tvs-hairline: rgba(255, 255, 255, 0.09);
+  --tvs-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --tvs-accent: #818cf8;
+  --tvs-accent-soft: rgba(99, 102, 241, 0.18);
+  --tvs-ok: #34d399;
+  --tvs-warn: #fb7185;
+  --tvs-bar-track: rgba(255, 255, 255, 0.06);
+}
+
+body[data-theme="bento_precision"] {
+  background-color: var(--tvs-bg);
+  color: var(--tvs-ink);
+  font-family: var(--tvs-font-body);
+  line-height: 1.55;
+}
+
+body[data-theme="bento_precision"][data-mode="dark"] {
+  background-image: radial-gradient(640px circle at 18% 0%, rgba(99, 132, 255, 0.13), transparent 58%);
+}
+
+[data-theme="bento_precision"] .tvs-tile {
+  background: var(--tvs-surface);
+  border: 1px solid var(--tvs-hairline);
+  border-radius: var(--tvs-radius);
+  box-shadow: var(--tvs-shadow);
+}
+
+[data-theme="bento_precision"] .tvs-pill-group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--tvs-surface-subtle);
+}
+
+[data-theme="bento_precision"] .tvs-pill-btn {
+  border: 0;
+  border-radius: 8px;
+  padding: 5px 11px;
+  background: transparent;
+  color: var(--tvs-muted);
+  cursor: pointer;
+}
+
+[data-theme="bento_precision"] .tvs-pill-btn[aria-pressed="true"],
+[data-theme="bento_precision"] .tvs-pill-btn[aria-selected="true"] {
+  background: var(--tvs-surface);
+  color: var(--tvs-ink-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  font-weight: 600;
+}

@@ -1,0 +1,38 @@
+/* Motion Physics: retro_pixel_os (discrete_steps — STRICTLY steps(), zero smooth easing!) */
+[data-theme="retro_pixel_os"] .tvs-px-btn {
+  transition: transform 80ms steps(2), background-color 80ms steps(2);
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.24);
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-cell {
+  transition: background-color 120ms steps(2);
+}
+
+[data-theme="retro_pixel_os"] .tvs-px-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 1em;
+  vertical-align: -2px;
+  background: currentColor;
+  animation: tvs-px-blink 900ms steps(2, start) infinite;
+}
+
+@keyframes tvs-px-blink {
+  to { visibility: hidden; }
+}
+
+html.tvs-still [data-theme="retro_pixel_os"] .tvs-px-cursor {
+  animation: none !important;
+  visibility: visible !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="retro_pixel_os"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

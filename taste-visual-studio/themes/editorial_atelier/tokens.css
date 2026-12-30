@@ -1,0 +1,62 @@
+/* Theme Tokens: editorial_atelier (13 Editorial Line-and-Wash Magazine) */
+[data-theme="editorial_atelier"] {
+  --tvs-bg: #f6f3eb;
+  --tvs-surface: #faf8f3;
+  --tvs-ink: #262422;
+  --tvs-ink-strong: #1c1b19;
+  --tvs-muted: #5b5750;
+  --tvs-subtle: #827c72;
+  --tvs-hairline: #dad4c7;
+  --tvs-accent: #b84a39;
+  --tvs-accent-wash: rgba(184, 74, 57, 0.14);
+  --tvs-ochre: #c6a468;
+  --tvs-wash-grey: #5f6264;
+  --tvs-font-en-italic: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --tvs-font-zh-song: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", Georgia, serif;
+  --tvs-font-body: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  --tvs-font-mono: ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+body[data-theme="editorial_atelier"] {
+  background-color: var(--tvs-bg);
+  background-image: radial-gradient(rgba(130, 118, 98, 0.045) 0.7px, transparent 0.7px);
+  background-size: 12px 12px;
+  color: var(--tvs-ink);
+  font-family: var(--tvs-font-body);
+  line-height: 1.7;
+}
+
+[data-theme="editorial_atelier"] .tvs-en-italic {
+  font-family: var(--tvs-font-en-italic);
+  font-style: italic;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+[data-theme="editorial_atelier"] .tvs-zh-song {
+  font-family: var(--tvs-font-zh-song);
+  font-weight: 700;
+}
+
+[data-theme="editorial_atelier"] .tvs-rust-rule {
+  width: 40px;
+  height: 2.5px;
+  background-color: var(--tvs-accent);
+  border: 0;
+  margin: 0;
+}
+
+[data-theme="editorial_atelier"] .tvs-underline-tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--tvs-hairline);
+  padding: 2px 0 4px;
+  color: var(--tvs-subtle);
+  cursor: pointer;
+}
+
+[data-theme="editorial_atelier"] .tvs-underline-tab[aria-selected="true"] {
+  border-bottom-color: var(--tvs-accent);
+  color: var(--tvs-ink-strong);
+  font-weight: 600;
+}

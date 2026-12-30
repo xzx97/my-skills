@@ -1,0 +1,27 @@
+/* Motion Physics: academic_sage (quiet_editorial — calm, zero-distraction) */
+[data-theme="academic_sage"] .tvs-tab,
+[data-theme="academic_sage"] .tvs-term,
+[data-theme="academic_sage"] .tvs-mode-btn {
+  transition: background-color 180ms ease-out, color 180ms ease-out, border-color 180ms ease-out;
+}
+
+[data-theme="academic_sage"] .tvs-marginalia-body,
+[data-theme="academic_sage"] .tvs-panel-reveal {
+  animation: tvs-sage-fade 200ms ease-out both;
+}
+
+[data-theme="academic_sage"] .tvs-bar-fill {
+  transition: width 220ms ease-out;
+}
+
+@keyframes tvs-sage-fade {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="academic_sage"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
