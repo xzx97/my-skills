@@ -9,6 +9,7 @@ Adapted from the core craft principles of `Leonxlnx/taste-skill` (v2.6) and tail
 - **Three-Second Read**: The primary subject, core finding, and visual anchor must be clear within three seconds at rest. Never bury live content beneath a generic `100vh` marketing hero banner.
 - **One Dominant Visual Idea**: Let one strong visual metaphor or typographic hierarchy carry the page (e.g., an ink-wash mountain contour encoding latency, a single interactive Booktabs ablation table, a live waveform, or a clean pen-and-watercolor spot illustration).
 - **Evidence Over Slogans**: Replace AI filler (*"seamless"*, *"elevate"*, *"unleash"*, *"next-gen"*, *"reimagined"*) with concrete numbers, denominators, physical mechanisms, and honest trade-offs. Never invent metrics or fake precision.
+- **No Shallow Conclusion Cards for Deep Topics (Distill Standard)**: For paper deep-dives, algorithms, or control/physics mechanisms, a single screen of 3–4 bullet conclusions is unacceptable. Build a multi-chapter **Explorable Essay** (4–6 chapters, sticky TOC, ≥2 real playable causal simulators/microscopes, collapsible formal derivations/proofs, full multi-tab benchmark tables including ablations & negative results, and an honest engineering-pitfalls audit). Ensure Unicode combining diacritics (such as `δ̂`/`λ̂`) never produce font tofu boxes — use styled CSS `<span class="hat">` or clean ASCII-safe accents in SVG.
 
 ## 2. The Anti-Slop Ban List (Enforced by `visual_studio.py lint`)
 

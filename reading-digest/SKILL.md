@@ -54,7 +54,14 @@ Destination folders inside `<second_brain_dir>`:
    python3 "$HOME/.gemini/config/skills/daily-secretary/scripts/patrol_collect.py" check-sanitize "<written_note_path>"
    ```
    - Fix any private IPs, company codenames, or local home paths immediately.
-4. **Optional Interactive Visual Companion (`taste-visual-studio`)**: For high-leverage papers or synthesis topics, optionally invoke the `taste-visual-studio` skill (`academic_sage` or `eink_monograph` theme by default) to generate an offline interactive explainer (`03_Visuals/interactive/YYYY-MM-DD_<slug>.html`) plus a 2× compressed summary image (`03_Visuals/assets/YYYY-MM-DD_<slug>.webp`, `<300 KB`), embed `![[YYYY-MM-DD_<slug>.webp]]` in the note, and run `check-sanitize` on the generated HTML as well.
+4. **Interactive Visual Companion (`taste-visual-studio` — Mode 2 Distill Explorable Essay)**:
+   - For paper deep-dives, invoke `taste-visual-studio` in **Mode 2 (Multi-Chapter Distill Explorable Essay)** (`academic_sage` or `eink_monograph` by default) — **NEVER settle for a shallow 1-screen conclusion card**.
+   - Before building the HTML, inspect the paper's methodology, appendices, proofs, causal/negative results, and complete ablation tables so the interactive page delivers genuine depth:
+     - 4–6 progressive chapters with sticky TOC and reading progress;
+     - ≥2 real playable causal labs (e.g., live physics/ODE simulator, step-by-step trace/race playback, draggable alignment/hyperparameter microscope with live-highlighted pseudocode);
+     - Collapsible formal derivations/proofs + multi-tab full benchmark/ablation explorer + critical engineering pitfalls for real-world deployment;
+     - Clean `?export=still` rules (`.tvs-still-hide-chapter`) so the exported 2× `.webp` card (`03_Visuals/assets/YYYY-MM-DD_<slug>.webp`, `<300 KB`) embeds crisply into Obsidian via `![[YYYY-MM-DD_<slug>.webp]]` alongside the link to `03_Visuals/interactive/YYYY-MM-DD_<slug>.html`.
+   - Always visually inspect rendered screenshots via `read_file` AND run `check-sanitize` on the generated HTML before finishing.
 5. **Update Curiosity Radar (optional)**: If the paper sparks a deeper systemic question worth investigating later, append a 1-line sanitized entry to `<second_brain_dir>/00_Inbox/curiosity_backlog.md`.
 6. **Sync hint**: Remind the user (or commit/push if explicitly asked) so `second_brain` syncs cleanly via GitHub.
 

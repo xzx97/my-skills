@@ -42,6 +42,19 @@ Read ONLY the selected theme's `themes/<id>/contract.md` (plus `tokens.css` and 
 
 ---
 
+## 1.5 Two-Tier Depth Standard (Summary Card vs. Distill Explorable Essay)
+
+**NEVER ship a thin 1-screen conclusion card for a paper deep-dive or complex mechanism!** Choose the depth tier explicitly based on task scope:
+
+| Output Tier | When to Use | Required Structure & Depth | `?export=still` Strategy |
+| :--- | :--- | :--- | :--- |
+| **Mode 1 · 1-Screen Summary Card** | Weekly STAR reviews, ops/incident runbook cards, radar inbox previews, quick concept snapshots | 1–2 viewports; 1 dominant interactive widget + crisp key evidence table; zero filler | Exports the entire card at 2× (`<300 KB`) |
+| **Mode 2 · Multi-Chapter Distill Explorable Essay** (**Default for Paper Deep-Dives & Complex Algorithms**) | `reading-digest` paper deep reads, control/physics mechanisms, multi-table benchmark dissections, deep architectural essays | **4–6 narrative chapters** with sticky left TOC + reading progress; **≥2 genuine playable labs/simulators** (real physics ODE/step loop, live-highlighted pseudocode, draggable alignment microscope, step-by-step playback); **collapsible mathematical proofs**; **multi-tab full experimental explorer** (never cherry-picked 3 numbers); **critical engineering audit** (failure modes & deployment pitfalls) | Mark secondary chapters with `.tvs-still-hide-chapter` and compact `html.tvs-still` spacing so the exported 2× `.webp` card captures the sharpest 2–3 core sections cleanly under `<300 KB`, while the HTML itself stays a full interactive monograph |
+
+> **Anti-Shallow Rule (Mode 2)**: Read the actual paper methodology, appendices, ablations, negative results, and failure boundaries BEFORE designing the HTML. Every interactive control must reveal a *causal mechanism* from the source (e.g., changing PD gains `kp`/`kv`, injecting disturbances, scrubbing alignment shifts, inspecting real ablations) — never decorate static bullet summaries with dummy sliders.
+
+---
+
 ## 2. Taste Craft Laws (Absorbed from Taste Skill v2.6)
 
 Always read [references/taste_craft.md](./references/taste_craft.md) before authoring complex pages. Non-negotiable gates:
